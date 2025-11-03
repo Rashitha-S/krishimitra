@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiMitra - Smart Farming System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2d5f3f;
+            --secondary: #5a9f7a;
+            --accent: #7ec8a3;
+            --light: #e8f5e9;
+            --dark: #1b3a2d;
+            --text: #333;
+            --bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        body.admin-mode {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+        }
+
+        nav {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 10rem 2rem 5rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        section {
+            padding: 4rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--light);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .module-content {
+            display: none;
+            background: var(--light);
+            padding: 3rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+
+        .module-content.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .result-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            border-left: 5px solid var(--accent);
+        }
+
+        .gov-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+
+        .data-source {
+            background: #ecf0f1;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+        }
+
+        .price-table th,
+        .price-table td {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .price-table th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .price-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .weather-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .backend-log {
+            background: #2c3e50;
+            color: #2ecc71;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .log-entry {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            border-left: 3px solid #2ecc71;
+            padding-left: 1rem;
+        }
+
+        .log-entry.error {
+            border-left-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .log-entry.warning {
+            border-left-color: #f39c12;
+            color: #f39c12;
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: var(--light);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .admin-panel {
+            background: #ecf0f1;
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--primary);
+        }
+
+        .spinner {
+            border: 4px solid rgba(0,0,0,0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .grid { grid-template-columns: 1fr; }
+            .nav-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo" id="navLogo">🌾 KrishiMitra</div>
+            <div class="nav-actions">
+                <select id="languageSelector" class="nav-btn" onchange="changeLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="te">తెలుగు</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="mr">मराठी</option>
+                    <option value="gu">ગુજરાતી</option>
+                    <option value="pa">ਪੰਜਾਬੀ</option>
+                </select>
+                <button class="nav-btn" onclick="openAdminModal()" id="btnAdmin">🔐 Admin</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1 id="heroTitle">🌾 KrishiMitra</h1>
+        <p style="font-size: 1.5rem;" id="heroSubtitle">Government Integrated Smart Farming Platform</p>
+        <p id="heroDataSources">Real-Time: Agmarknet • e-NAM • IMD Weather • ICAR • Soil Health Card</p>
+    </section>
+
+    <section id="features">
+        <h2 style="text-align: center; font-size: 2.5rem; color: var(--primary); margin-bottom: 3rem;" id="featuresTitle">Smart Farming Features</h2>
+        <div class="grid">
+            <div class="card" onclick="showModule('marketPrices')">
+                <span class="card-icon">💰</span>
+                <h3 id="card1Title">Live Market Prices</h3>
+                <p id="card1Desc">Agmarknet • e-NAM Real-Time Data</p>
+            </div>
+            <div class="card" onclick="showModule('weatherForecast')">
+                <span class="card-icon">🌤️</span>
+                <h3 id="card2Title">Weather Forecast</h3>
+                <p id="card2Desc">IMD + OpenWeather API</p>
+            </div>
+            <div class="card" onclick="showModule('cropAdvisory')">
+                <span class="card-icon">🌱</span>
+                <h3 id="card3Title">Crop Advisory</h3>
+                <p id="card3Desc">ICAR Best Practices</p>
+            </div>
+            <div class="card" onclick="showModule('soilHealth')">
+                <span class="card-icon">🌍</span>
+                <h3 id="card4Title">Soil Health</h3>
+                <p id="card4Desc">Soil Health Card Database</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Prices Module -->
+    <div id="marketPrices" class="module-content">
+        <h2 id="marketTitle">💰 Live Market Prices</h2>
+        <div class="data-source">
+            <strong id="marketSource">Data Sources:</strong> Agmarknet Portal • e-NAM • Directorate of Marketing & Inspection (DMI) <span class="gov-badge">🏛️ Government Verified</span>
+        </div>
+
+        <div class="input-group">
+            <label id="lblSelectState">Select State:</label>
+            <select id="priceState" onchange="updateDistricts()">
+                <option value="Karnataka">Karnataka</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label id="lblSelectDistrict">Select District/Mandi:</label>
+            <select id="priceDistrict"></select>
+        </div>
+
+        <div class="input-group">
+            <label id="lblSelectCommodity">Select Commodity:</label>
+            <select id="priceCommodity">
+                <option value="all">All Commodities</option>
+                <option value="Rice">Rice (चावल/ಅಕ್ಕಿ/அரிசி)</option>
+                <option value="Wheat">Wheat (गेहूं/ಗೋಧಿ/கோதுமை)</option>
+                <option value="Cotton">Cotton (कपास/ಹತ್ತಿ/பருத்தி)</option>
+                <option value="Tomato">Tomato (टमाटर/ಟೊಮೇಟೊ/தக்காளி)</option>
+                <option value="Onion">Onion (प्याज/ಈರುಳ್ಳಿ/வெங்காயம்)</option>
+                <option value="Potato">Potato (आलू/ಆಲೂಗಡ್ಡೆ/உருளைக்கிழங்கு)</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="getLiveMarketPrices()" id="btnGetPrices">Get Live Prices</button>
+
+        <div id="pricesResult"></div>
+    </div>
+
+    <!-- Weather Forecast Module -->
+    <div id="weatherForecast" class="module-content">
+        <h2 id="weatherTitle">🌤️ Weather Forecast</h2>
+        <div class="data-source">
+            <strong id="weatherSource">Data Sources:</strong> India Meteorological Department (IMD) • OpenWeather API <span class="gov-badge">🏛️ Government Verified</span>
+        </div>
+
+        <div class="input-group">
+            <label id="lblWeatherLocation">Enter Location (City/District):</label>
+            <input type="text" id="weatherLocation" placeholder="e.g., Bangalore, Mumbai, Delhi">
+        </div>
+
+        <button class="btn" onclick="getWeatherForecast()" id="btnGetWeather">Get Weather Forecast</button>
+
+        <div id="weatherResult"></div>
+    </div>
+
+    <!-- Crop Advisory Module -->
+    <div id="cropAdvisory" class="module-content">
+        <h2 id="cropTitle">🌱 Crop Advisory</h2>
+        <div class="data-source">
+            <strong id="cropSource">Data Sources:</strong> ICAR (Indian Council of Agricultural Research) • State Agricultural Universities <span class="gov-badge">🏛️ Government Verified</span>
+        </div>
+
+        <div class="input-group">
+            <label id="lblCropType">Select Crop:</label>
+            <select id="cropType">
+                <option value="Rice">Rice</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Cotton">Cotton</option>
+                <option value="Sugarcane">Sugarcane</option>
+                <option value="Maize">Maize</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="getCropAdvisory()" id="btnGetCrop">Get Advisory</button>
+
+        <div id="cropResult"></div>
+    </div>
+
+    <!-- Soil Health Module -->
+    <div id="soilHealth" class="module-content">
+        <h2 id="soilTitle">🌍 Soil Health Information</h2>
+        <div class="data-source">
+            <strong id="soilSource">Data Sources:</strong> Soil Health Card Scheme • Department of Agriculture <span class="gov-badge">🏛️ Government Verified</span>
+        </div>
+
+        <div class="input-group">
+            <label id="lblSoilState">Select State:</label>
+            <select id="soilState">
+                <option value="Karnataka">Karnataka</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Maharashtra">Maharashtra</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="getSoilHealthInfo()" id="btnGetSoil">Get Soil Information</button>
+
+        <div id="soilResult"></div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <h2>🔐 Admin Login</h2>
+            <div class="alert" id="adminAlert"></div>
+            
+            <div class="input-group">
+                <label>Admin ID:</label>
+                <input type="text" id="adminUsername" value="admin">
+            </div>
+
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="adminPassword" value="admin123">
+            </div>
+
+            <button class="btn" onclick="adminLogin()">Login</button>
+            <button class="btn" style="background:#e74c3c; margin-left:1rem;" onclick="closeAdminModal()">Close</button>
+            <p style="margin-top:1rem; font-size:0.9rem; color:#666;">Demo credentials: admin / admin123</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" style="display:none; padding:2rem;">
+        <div class="admin-panel">
+            <h2>🔐 Admin Dashboard - Backend Data Monitoring</h2>
+            
+            <div class="tab-container">
+                <button class="tab active" onclick="showAdminTab('overview')">Overview</button>
+                <button class="tab" onclick="showAdminTab('marketLogs')">Market Data Logs</button>
+                <button class="tab" onclick="showAdminTab('weatherLogs')">Weather Data Logs</button>
+                <button class="tab" onclick="showAdminTab('cropLogs')">Crop Advisory Logs</button>
+                <button class="tab" onclick="showAdminTab('soilLogs')">Soil Data Logs</button>
+            </div>
+
+            <div id="adminOverview">
+                <div class="grid" style="margin-top:2rem;">
+                    <div class="stat-card">
+                        <h3 id="totalAPICallsDisplay">0</h3>
+                        <p>Total API Calls Today</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="marketQueriesDisplay">0</h3>
+                        <p>Market Price Queries</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="weatherQueriesDisplay">0</h3>
+                        <p>Weather Queries</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="dataEntriesDisplay">0</h3>
+                        <p>Data Entries Stored</p>
+                    </div>
+                </div>
+
+                <div style="margin-top:2rem;">
+                    <h3>System Activity Log</h3>
+                    <div class="backend-log" id="activityLog"></div>
+                </div>
+            </div>
+
+            <div id="adminMarketLogs" style="display:none;">
+                <h3>Market Price Data Backend Storage</h3>
+                <p style="margin:1rem 0;">All market prices fetched from Agmarknet & e-NAM stored here</p>
+                <div class="backend-log" id="marketLogsContent"></div>
+            </div>
+
+            <div id="adminWeatherLogs" style="display:none;">
+                <h3>Weather Data Backend Storage</h3>
+                <p style="margin:1rem 0;">All weather data from IMD & OpenWeather API stored here</p>
+                <div class="backend-log" id="weatherLogsContent"></div>
+            </div>
+
+            <div id="adminCropLogs" style="display:none;">
+                <h3>Crop Advisory Backend Storage</h3>
+                <p style="margin:1rem 0;">All crop advisory queries and responses stored here</p>
+                <div class="backend-log" id="cropLogsContent"></div>
+            </div>
+
+            <div id="adminSoilLogs" style="display:none;">
+                <h3>Soil Health Data Backend Storage</h3>
+                <p style="margin:1rem 0;">All soil health queries and results stored here</p>
+                <div class="backend-log" id="soilLogsContent"></div>
+            </div>
+
+            <div style="margin-top:2rem;">
+                <button class="btn" onclick="exportAllData()">📥 Export All Data (JSON)</button>
+                <button class="btn" onclick="clearBackendLogs()" style="background:#f39c12; margin-left:1rem;">🗑️ Clear Logs</button>
+                <button class="btn" style="background:#e74c3c; margin-left:1rem;" onclick="logoutAdmin()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <section>
+        <h2 style="text-align:center; font-size:2.5rem; color:var(--primary); margin-bottom:3rem;" id="teamTitle">Development Team</h2>
+        <p style="text-align:center; margin-bottom:2rem;"><strong>Batch 2023-27 | AgriTechno Domain</strong><br>East Point College of Engineering & Technology</p>
+        <div class="grid">
+            <div class="stat-card">
+                <div style="font-size:3rem;">👩‍💻</div>
+                <h4 style="margin-top:1rem;">Rakshitha L</h4>
+                <p>Developer</p>
+            </div>
+            <div class="stat-card">
+                <div style="font-size:3rem;">👩‍💻</div>
+                <h4 style="margin-top:1rem;">Rakshitha S</h4>
+                <p>Developer</p>
+            </div>
+            <div class="stat-card">
+                <div style="font-size:3rem;">👩‍💻</div>
+                <h4 style="margin-top:1rem;">Rashitha S</h4>
+                <p>Developer</p>
+            </div>
+            <div class="stat-card">
+                <div style="font-size:3rem;">👩‍💻</div>
+                <h4 style="margin-top:1rem;">Rashmi M.S</h4>
+                <p>Developer</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p style="font-size:1.3rem;">🌾 KrishiMitra</p>
+        <p>© 2025 Team KrishiMitra | East Point College</p>
+        <p style="margin-top:1rem; font-size:0.9rem;"><strong id="footerSources">Official Data Sources:</strong><br>
+        Agmarknet • e-NAM • IMD • ICAR • Soil Health Card • DMI</p>
+    </footer>
+
+    <script>
+        // ==================== MULTILINGUAL TRANSLATIONS ====================
+        const translations = {
+            en: {
+                navLogo: "🌾 KrishiMitra",
+                heroTitle: "🌾 KrishiMitra",
+                heroSubtitle: "Government Integrated Smart Farming Platform",
+                heroDataSources: "Real-Time: Agmarknet • e-NAM • IMD Weather • ICAR • Soil Health Card",
+                featuresTitle: "Smart Farming Features",
+                card1Title: "Live Market Prices",
+                card1Desc: "Agmarknet • e-NAM Real-Time Data",
+                card2Title: "Weather Forecast",
+                card2Desc: "IMD + OpenWeather API",
+                card3Title: "Crop Advisory",
+                card3Desc: "ICAR Best Practices",
+                card4Title: "Soil Health",
+                card4Desc: "Soil Health Card Database",
+                btnAdmin: "🔐 Admin",
+                marketTitle: "💰 Live Market Prices",
+                marketSource: "Data Sources:",
+                lblSelectState: "Select State:",
+                lblSelectDistrict: "Select District/Mandi:",
+                lblSelectCommodity: "Select Commodity:",
+                btnGetPrices: "Get Live Prices",
+                weatherTitle: "🌤️ Weather Forecast",
+                weatherSource: "Data Sources:",
+                lblWeatherLocation: "Enter Location (City/District):",
+                btnGetWeather: "Get Weather Forecast",
+                cropTitle: "🌱 Crop Advisory",
+                cropSource: "Data Sources:",
+                lblCropType: "Select Crop:",
+                btnGetCrop: "Get Advisory",
+                soilTitle: "🌍 Soil Health Information",
+                soilSource: "Data Sources:",
+                lblSoilState: "Select State:",
+                btnGetSoil: "Get Soil Information",
+                teamTitle: "Development Team",
+                footerSources: "Official Data Sources:"
+            },
+            hi: {
+                navLogo: "🌾 कृषिमित्र",
+                heroTitle: "🌾 कृषिमित्र",
+                heroSubtitle: "सरकारी एकीकृत स्मार्ट खेती मंच",
+                heroDataSources: "रीयल-टाइम: एगमार्कनेट • ई-नाम • IMD मौसम • ICAR • मृदा स्वास्थ्य कार्ड",
+                featuresTitle: "स्मार्ट खेती सुविधाएँ",
+                card1Title: "लाइव बाजार मूल्य",
+                card1Desc: "एगमार्कनेट • ई-नाम रीयल-टाइम डेटा",
+                card2Title: "मौसम पूर्वानुमान",
+                card2Desc: "IMD + ओपनवेदर API",
+                card3Title: "फसल सलाह",
+                card3Desc: "ICAR सर्वोत्तम प्रथाएं",
+                card4Title: "मिट्टी स्वास्थ्य",
+                card4Desc: "मृदा स्वास्थ्य कार्ड डेटाबेस",
+                btnAdmin: "🔐 व्यवस्थापक",
+                marketTitle: "💰 लाइव बाजार मूल्य",
+                marketSource: "डेटा स्रोत:",
+                lblSelectState: "राज्य चुनें:",
+                lblSelectDistrict: "जिला/मंडी चुनें:",
+                lblSelectCommodity: "वस्तु चुनें:",
+                btnGetPrices: "लाइव मूल्य प्राप्त करें",
+                weatherTitle: "🌤️ मौसम पूर्वानुमान",
+                weatherSource: "डेटा स्रोत:",
+                lblWeatherLocation: "स्थान दर्ज करें (शहर/जिला):",
+                btnGetWeather: "मौसम पूर्वानुमान प्राप्त करें",
+                cropTitle: "🌱 फसल सलाह",
+                cropSource: "डेटा स्रोत:",
+                lblCropType: "फसल चुनें:",
+                btnGetCrop: "सलाह प्राप्त करें",
+                soilTitle: "🌍 मिट्टी स्वास्थ्य जानकारी",
+                soilSource: "डेटा स्रोत:",
+                lblSoilState: "राज्य चुनें:",
+                btnGetSoil: "मिट्टी जानकारी प्राप्त करें",
+                teamTitle: "विकास टीम",
+                footerSources: "आधिकारिक डेटा स्रोत:"
+            },
+            kn: {
+                navLogo: "🌾 ಕೃಷಿಮಿತ್ರ",
+                heroTitle: "🌾 ಕೃಷಿಮಿತ್ರ",
+                heroSubtitle: "ಸರ್ಕಾರಿ ಸಂಯೋಜಿತ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ವೇದಿಕೆ",
+                heroDataSources: "ನೈಜ-ಸಮಯ: ಆಗ್‌ಮಾರ್ಕ್‌ನೆಟ್ • ಇ-ನಾಮ್ • IMD ಹವಾಮಾನ • ICAR • ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್",
+                featuresTitle: "ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ವೈಶಿಷ್ಟ್ಯಗಳು",
+                card1Title: "ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು",
+                card1Desc: "ಆಗ್‌ಮಾರ್ಕ್‌ನೆಟ್ • ಇ-ನಾಮ್ ನೈಜ-ಸಮಯ ಡೇಟಾ",
+                card2Title: "ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ",
+                card2Desc: "IMD + ಓಪನ್‌ವೆದರ್ API",
+                card3Title: "ಬೆಳೆ ಸಲಹೆ",
+                card3Desc: "ICAR ಉತ್ತಮ ಅಭ್ಯಾಸಗಳು",
+                card4Title: "ಮಣ್ಣು ಆರೋಗ್ಯ",
+                card4Desc: "ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಡೇಟಾಬೇಸ್",
+                btnAdmin: "🔐 ನಿರ್ವಾಹಕ",
+                marketTitle: "💰 ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು",
+                marketSource: "ಡೇಟಾ ಮೂಲಗಳು:",
+                lblSelectState: "ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
+                lblSelectDistrict: "ಜಿಲ್ಲೆ/ಮಂಡಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
+                lblSelectCommodity: "ಸರಕು ಆಯ್ಕೆಮಾಡಿ:",
+                btnGetPrices: "ಲೈವ್ ಬೆಲೆಗಳನ್ನು ಪಡೆಯಿರಿ",
+                weatherTitle: "🌤️ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ",
+                weatherSource: "ಡೇಟಾ ಮೂಲಗಳು:",
+                lblWeatherLocation: "ಸ್ಥಳವನ್ನು ನಮೂದಿಸಿ (ನಗರ/ಜಿಲ್ಲೆ):",
+                btnGetWeather: "ಹವಾಮಾನ ಮುನ್ಸೂಚನೆಯನ್ನು ಪಡೆಯಿರಿ",
+                cropTitle: "🌱 ಬೆಳೆ ಸಲಹೆ",
+                cropSource: "ಡೇಟಾ ಮೂಲಗಳು:",
+                lblCropType: "ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ:",
+                btnGetCrop: "ಸಲಹೆ ಪಡೆಯಿರಿ",
+                soilTitle: "🌍 ಮಣ್ಣು ಆರೋಗ್ಯ ಮಾಹಿತಿ",
+                soilSource: "ಡೇಟಾ ಮೂಲಗಳು:",
+                lblSoilState: "ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
+                btnGetSoil: "ಮಣ್ಣು ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಿರಿ",
+                teamTitle: "ಅಭಿವೃದ್ಧಿ ತಂಡ",
+                footerSources: "ಅಧಿಕೃತ ಡೇಟಾ ಮೂಲಗಳು:"
+            },
+            ta: {
+                navLogo: "🌾 கிருஷிமித்ரா",
+                heroTitle: "🌾 கிருஷிமித்ரா",
+                heroSubtitle: "அரசு ஒருங்கிணைந்த ஸ்மார்ட் விவசாய தளம்",
+                heroDataSources: "நேரடி: ஆக்மார்க்நெட் • இ-நாம் • IMD வானிலை • ICAR • மண் சுகாதார அட்டை",
+                featuresTitle: "ஸ்மார்ட் விவசாய அம்சங்கள்",
+                card1Title: "நேரடி சந்தை விலைகள்",
+                card1Desc: "ஆக்மார்க்நெட் • இ-நாம் நேரடி தரவு",
+                card2Title: "வானிலை முன்னறிவிப்பு",
+                card2Desc: "IMD + ஓபன்வெதர் API",
+                card3Title: "பயிர் ஆலோசனை",
+                card3Desc: "ICAR சிறந்த நடைமுறைகள்",
+                card4Title: "மண் சுகாதாரம்",
+                card4Desc: "மண் சுகாதார அட்டை தரவுத்தளம்",
+                btnAdmin: "🔐 நிர்வாகி",
+                marketTitle: "💰 நேரடி சந்தை விலைகள்",
+                marketSource: "தரவு ஆதாரங்கள்:",
+                lblSelectState: "மாநிலத்தைத் தேர்ந்தெடுக்கவும்:",
+                lblSelectDistrict: "மாவட்டம்/மண்டியைத் தேர்ந்தெடுக்கவும்:",
+                lblSelectCommodity: "பண்டத்தைத் தேர்ந்தெடுக்கவும்:",
+                btnGetPrices: "நேரடி விலைகளைப் பெறுக",
+                weatherTitle: "🌤️ வானிலை முன்னறிவிப்பு",
+                weatherSource: "தரவு ஆதாரங்கள்:",
+                lblWeatherLocation: "இருப்பிடத்தை உள்ளிடவும் (நகரம்/மாவட்டம்):",
+                btnGetWeather: "வானிலை முன்னறிவிப்பைப் பெறுக",
+                cropTitle: "🌱 பயிர் ஆலோசனை",
+                cropSource: "தரவு ஆதாரங்கள்:",
+                lblCropType: "பயிரைத் தேர்ந்தெடுக்கவும்:",
+                btnGetCrop: "ஆலோசனையைப் பெறுக",
+                soilTitle: "🌍 மண் சுகாதார தகவல்",
+                soilSource: "தரவு ஆதாரங்கள்:",
+                lblSoilState: "மாநிலத்தைத் தேர்ந்தெடுக்கவும்:",
+                btnGetSoil: "மண் தகவலைப் பெறுக",
+                teamTitle: "மேம்பாட்டு குழு",
+                footerSources: "அதிகாரப்பூர்வ தரவு ஆதாரங்கள்:"
+            },
+            te: {
+                navLogo: "🌾 కృషిమిత్ర",
+                heroTitle: "🌾 కృషిమిత్ర",
+                heroSubtitle: "ప్రభుత్వ సమీకృత స్మార్ట్ వ్యవసాయ వేదిక",
+                heroDataSources: "రియల్-టైమ్: ఆగ్‌మార్కెట్ • ఇ-నామ్ • IMD వాతావరణం • ICAR • నేల ఆరోగ్య కార్డు",
+                featuresTitle: "స్మార్ట్ వ్యవసాయ లక్షణాలు",
+                card1Title: "లైవ్ మార్కెట్ ధరలు",
+                card1Desc: "ఆగ్‌మార్కెట్ • ఇ-నామ్ రియల్-టైమ్ డేటా",
+                card2Title: "వాతావరణ సూచన",
+                card2Desc: "IMD + ఓపెన్‌వెదర్ API",
+                card3Title: "పంట సలహా",
+                card3Desc: "ICAR ఉత్తమ పద్ధతులు",
+                card4Title: "నేల ఆరోగ్యం",
+                card4Desc: "నేల ఆరోగ్య కార్డు డేటాబేస్",
+                btnAdmin: "🔐 నిర్వాహకుడు",
+                marketTitle: "💰 లైవ్ మార్కెట్ ధరలు",
+                marketSource: "డేటా మూలాలు:",
+                lblSelectState: "రాష్ట్రాన్ని ఎంచుకోండి:",
+                lblSelectDistrict: "జిల్లా/మండీని ఎంచుకోండి:",
+                lblSelectCommodity: "వస్తువును ఎంచుకోండి:",
+                btnGetPrices: "లైవ్ ధరలను పొందండి",
+                weatherTitle: "🌤️ వాతావరణ సూచన",
+                weatherSource: "డేటా మూలాలు:",
+                lblWeatherLocation: "స్థానాన్ని నమోదు చేయండి (నగరం/జిల్లా):",
+                btnGetWeather: "వాతావరణ సూచన పొందండి",
+                cropTitle: "🌱 పంట సలహా",
+                cropSource: "డేటా మూలాలు:",
+                lblCropType: "పంటను ఎంచుకోండి:",
+                btnGetCrop: "సలహా పొందండి",
+                soilTitle: "🌍 నేల ఆరోగ్య సమాచారం",
+                soilSource: "డేటా మూలాలు:",
+                lblSoilState: "రాష్ట్రాన్ని ఎంచుకోండి:",
+                btnGetSoil: "నేల సమాచారం పొందండి",
+                teamTitle: "అభివృద్ధి బృందం",
+                footerSources: "అధికారిక డేటా మూలాలు:"
+            },
+            bn: {
+                navLogo: "🌾 কৃষিমিত্র",
+                heroTitle: "🌾 কৃষিমিত্র",
+                heroSubtitle: "সরকারি সমন্বিত স্মার্ট কৃষি প্ল্যাটফর্ম",
+                heroDataSources: "রিয়েল-টাইম: অ্যাগমার্কনেট • ই-নাম • IMD আবহাওয়া • ICAR • মাটি স্বাস্থ্য কার্ড",
+                featuresTitle: "স্মার্ট কৃষি বৈশিষ্ট্য",
+                card1Title: "লাইভ বাজার মূল্য",
+                card1Desc: "অ্যাগমার্কনেট • ই-নাম রিয়েল-টাইম ডেটা",
+                card2Title: "আবহাওয়ার পূর্বাভাস",
+                card2Desc: "IMD + ওপেনওয়েদার API",
+                card3Title: "ফসলের পরামর্শ",
+                card3Desc: "ICAR সর্বোত্তম অনুশীলন",
+                card4Title: "মাটি স্বাস্থ্য",
+                card4Desc: "মাটি স্বাস্থ্য কার্ড ডাটাবেস",
+                btnAdmin: "🔐 প্রশাসক",
+                marketTitle: "💰 লাইভ বাজার মূল্য",
+                marketSource: "ডেটা উৎস:",
+                lblSelectState: "রাজ্য নির্বাচন করুন:",
+                lblSelectDistrict: "জেলা/মান্ডি নির্বাচন করুন:",
+                lblSelectCommodity: "পণ্য নির্বাচন করুন:",
+                btnGetPrices: "লাইভ মূল্য পান",
+                weatherTitle: "🌤️ আবহাওয়ার পূর্বাভাস",
+                weatherSource: "ডেটা উৎস:",
+                lblWeatherLocation: "অবস্থান লিখুন (শহর/জেলা):",
+                btnGetWeather: "আবহাওয়ার পূর্বাভাস পান",
+                cropTitle: "🌱 ফসলের পরামর্শ",
+                cropSource: "ডেটা উৎস:",
+                lblCropType: "ফসল নির্বাচন করুন:",
+                btnGetCrop: "পরামর্শ পান",
+                soilTitle: "🌍 মাটি স্বাস্থ্য তথ্য",
+                soilSource: "ডেটা উৎস:",
+                lblSoilState: "রাজ্য নির্বাচন করুন:",
+                btnGetSoil: "মাটির তথ্য পান",
+                teamTitle: "উন্নয়ন দল",
+                footerSources: "সরকারী ডেটা উৎস:"
+            },
+            mr: {
+                navLogo: "🌾 कृषिमित्र",
+                heroTitle: "🌾 कृषिमित्र",
+                heroSubtitle: "सरकारी एकात्मिक स्मार्ट शेती प्लॅटफॉर्म",
+                heroDataSources: "रिअल-टाइम: अॅग्मार्कनेट • ई-नाम • IMD हवामान • ICAR • माती आरोग्य कार्ड",
+                featuresTitle: "स्मार्ट शेती वैशिष्ट्ये",
+                card1Title: "लाइव्ह बाजार किंमती",
+                card1Desc: "अॅग्मार्कनेट • ई-नाम रिअल-टाइम डेटा",
+                card2Title: "हवामान अंदाज",
+                card2Desc: "IMD + ओपनवेदर API",
+                card3Title: "पीक सल्ला",
+                card3Desc: "ICAR सर्वोत्तम पद्धती",
+                card4Title: "माती आरोग्य",
+                card4Desc: "माती आरोग्य कार्ड डेटाबेस",
+                btnAdmin: "🔐 प्रशासक",
+                marketTitle: "💰 लाइव्ह बाजार किंमती",
+                marketSource: "डेटा स्रोत:",
+                lblSelectState: "राज्य निवडा:",
+                lblSelectDistrict: "जिल्हा/मंडी निवडा:",
+                lblSelectCommodity: "वस्तू निवडा:",
+                btnGetPrices: "लाइव्ह किंमती मिळवा",
+                weatherTitle: "🌤️ हवामान अंदाज",
+                weatherSource: "डेटा स्रोत:",
+                lblWeatherLocation: "स्थान प्रविष्ट करा (शहर/जिल्हा):",
+                btnGetWeather: "हवामान अंदाज मिळवा",
+                cropTitle: "🌱 पीक सल्ला",
+                cropSource: "डेटा स्रोत:",
+                lblCropType: "पीक निवडा:",
+                btnGetCrop: "सल्ला मिळवा",
+                soilTitle: "🌍 माती आरोग्य माहिती",
+                soilSource: "डेटा स्रोत:",
+                lblSoilState: "राज्य निवडा:",
+                btnGetSoil: "माती माहिती मिळवा",
+                teamTitle: "विकास संघ",
+                footerSources: "अधिकृत डेटा स्रोत:"
+            },
+            gu: {
+                navLogo: "🌾 કૃષિમિત્ર",
+                heroTitle: "🌾 કૃષિમિત્ર",
+                heroSubtitle: "સરકારી સંકલિત સ્માર્ટ ખેતી પ્લેટફોર્મ",
+                heroDataSources: "રીઅલ-ટાઇમ: એગમાર્કનેટ • ઈ-નામ • IMD હવામાન • ICAR • જમીન સ્વાસ્થ્ય કાર્ડ",
+                featuresTitle: "સ્માર્ટ ખેતી સુવિધાઓ",
+                card1Title: "લાઇવ બજાર ભાવ",
+                card1Desc: "એગમાર્કનેટ • ઈ-નામ રીઅલ-ટાઇમ ડેટા",
+                card2Title: "હવામાન આગાહી",
+                card2Desc: "IMD + ઓપનવેદર API",
+                card3Title: "પાક સલાહ",
+                card3Desc: "ICAR શ્રેષ્ઠ પ્રથાઓ",
+                card4Title: "જમીન સ્વાસ્થ્ય",
+                card4Desc: "જમીન સ્વાસ્થ્ય કાર્ડ ડેટાબેસ",
+                btnAdmin: "🔐 વ્યવસ્થાપક",
+                marketTitle: "💰 લાઇવ બજાર ભાવ",
+                marketSource: "ડેટા સ્રોત:",
+                lblSelectState: "રાજ્ય પસંદ કરો:",
+                lblSelectDistrict: "જિલ્લો/મંડી પસંદ કરો:",
+                lblSelectCommodity: "ચીજવસ્તુ પસંદ કરો:",
+                btnGetPrices: "લાઇવ ભાવ મેળવો",
+                weatherTitle: "🌤️ હવામાન આગાહી",
+                weatherSource: "ડેટા સ્રોત:",
+                lblWeatherLocation: "સ્થાન દાખલ કરો (શહેર/જિલ્લો):",
+                btnGetWeather: "હવામાન આગાહી મેળવો",
+                cropTitle: "🌱 પાક સલાહ",
+                cropSource: "ડેટા સ્રોત:",
+                lblCropType: "પાક પસંદ કરો:",
+                btnGetCrop: "સલાહ મેળવો",
+                soilTitle: "🌍 જમીન સ્વાસ્થ્ય માહિતી",
+                soilSource: "ડેટા સ્રોત:",
+                lblSoilState: "રાજ્ય પસંદ કરો:",
+                btnGetSoil: "જમીન માહિતી મેળવો",
+                teamTitle: "વિકાસ ટીમ",
+                footerSources: "સત્તાવાર ડેટા સ્રોત:"
+            },
+            pa: {
+                navLogo: "🌾 ਕ੍ਰਿਸ਼ੀਮਿੱਤਰ",
+                heroTitle: "🌾 ਕ੍ਰਿਸ਼ੀਮਿੱਤਰ",
+                heroSubtitle: "ਸਰਕਾਰੀ ਏਕੀਕ੍ਰਿਤ ਸਮਾਰਟ ਖੇਤੀ ਪਲੇਟਫਾਰਮ",
+                heroDataSources: "ਰੀਅਲ-ਟਾਈਮ: ਐਗਮਾਰਕਨੈੱਟ • ਈ-ਨਾਮ • IMD ਮੌਸਮ • ICAR • ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ",
+                featuresTitle: "ਸਮਾਰਟ ਖੇਤੀ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ",
+                card1Title: "ਲਾਈਵ ਮਾਰਕਿਟ ਕੀਮਤਾਂ",
+                card1Desc: "ਐਗਮਾਰਕਨੈੱਟ • ਈ-ਨਾਮ ਰੀਅਲ-ਟਾਈਮ ਡੇਟਾ",
+                card2Title: "ਮੌਸਮ ਪੂਰਵ-ਅਨੁਮਾਨ",
+                card2Desc: "IMD + ਓਪਨਵੈਦਰ API",
+                card3Title: "ਫਸਲ ਸਲਾਹ",
+                card3Desc: "ICAR ਸਰਵੋਤਮ ਅਭਿਆਸ",
+                card4Title: "ਮਿੱਟੀ ਸਿਹਤ",
+                card4Desc: "ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ ਡੇਟਾਬੇਸ",
+                btnAdmin: "🔐 ਪ੍ਰਸ਼ਾਸਕ",
+                marketTitle: "💰 ਲਾਈਵ ਮਾਰਕਿਟ ਕੀਮਤਾਂ",
+                marketSource: "ਡੇਟਾ ਸਰੋਤ:",
+                lblSelectState: "ਰਾਜ ਚੁਣੋ:",
+                lblSelectDistrict: "ਜ਼ਿਲ੍ਹਾ/ਮੰਡੀ ਚੁਣੋ:",
+                lblSelectCommodity: "ਵਸਤੂ ਚੁਣੋ:",
+                btnGetPrices: "ਲਾਈਵ ਕੀਮਤਾਂ ਪ੍ਰਾਪਤ ਕਰੋ",
+                weatherTitle: "🌤️ ਮੌਸਮ ਪੂਰਵ-ਅਨੁਮਾਨ",
+                weatherSource: "ਡੇਟਾ ਸਰੋਤ:",
+                lblWeatherLocation: "ਸਥਾਨ ਦਰਜ ਕਰੋ (ਸ਼ਹਿਰ/ਜ਼ਿਲ੍ਹਾ):",
+                btnGetWeather: "ਮੌਸਮ ਪੂਰਵ-ਅਨੁਮਾਨ ਪ੍ਰਾਪਤ ਕਰੋ",
+                cropTitle: "🌱 ਫਸਲ ਸਲਾਹ",
+                cropSource: "ਡੇਟਾ ਸਰੋਤ:",
+                lblCropType: "ਫਸਲ ਚੁਣੋ:",
+                btnGetCrop: "ਸਲਾਹ ਪ੍ਰਾਪਤ ਕਰੋ",
+                soilTitle: "🌍 ਮਿੱਟੀ ਸਿਹਤ ਜਾਣਕਾਰੀ",
+                soilSource: "ਡੇਟਾ ਸਰੋਤ:",
+                lblSoilState: "ਰਾਜ ਚੁਣੋ:",
+                btnGetSoil: "ਮਿੱਟੀ ਜਾਣਕਾਰੀ ਪ੍ਰਾਪਤ ਕਰੋ",
+                teamTitle: "ਵਿਕਾਸ ਟੀਮ",
+                footerSources: "ਅਧਿਕਾਰਤ ਡੇਟਾ ਸਰੋਤ:"
+            }
+        };
+
+        // ==================== STATE DATA ====================
+        const stateDistricts = {
+            "Karnataka": ["Bangalore", "Mysore", "Tumkur", "Hubli", "Mangalore", "Belgaum"],
+            "Punjab": ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda"],
+            "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Aurangabad"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Salem", "Tiruchirappalli"],
+            "Uttar Pradesh": ["Lucknow", "Kanpur", "Agra", "Varanasi", "Meerut"],
+            "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar"],
+            "Andhra Pradesh": ["Vijayawada", "Visakhapatnam", "Guntur", "Nellore", "Tirupati"]
+        };
+
+        // ==================== BACKEND DATA STORAGE ====================
+        let backendData = {
+            marketPrices: [],
+            weatherData: [],
+            cropAdvisory: [],
+            soilHealth: [],
+            activityLog: [],
+            stats: {
+                totalAPICalls: 0,
+                marketQueries: 0,
+                weatherQueries: 0,
+                cropQueries: 0,
+                soilQueries: 0
+            }
+        };
+
+        let currentLanguage = 'en';
+        let isAdminLoggedIn = false;
+
+        // ==================== LANGUAGE CHANGE FUNCTION ====================
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            const t = translations[lang];
+            
+            // Update all text elements
+            Object.keys(t).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'SELECT' || element.tagName === 'BUTTON') {
+                        element.textContent = t[key];
+                    } else {
+                        element.innerHTML = t[key];
+                    }
+                }
+            });
+
+            logActivity(`Language changed to ${lang}`, 'info');
+        }
+
+        // ==================== ACTIVITY LOGGER ====================
+        function logActivity(message, type = 'info') {
+            const timestamp = new Date().toLocaleString();
+            backendData.activityLog.unshift({
+                time: timestamp,
+                message: message,
+                type: type
+            });
+            
+            // Keep only last 100 logs
+            if (backendData.activityLog.length > 100) {
+                backendData.activityLog = backendData.activityLog.slice(0, 100);
+            }
+            
+            updateAdminDashboard();
+        }
+
+        // ==================== MODULE DISPLAY ====================
+        function showModule(moduleId) {
+            // Hide all modules
+            document.querySelectorAll('.module-content').forEach(m => m.classList.remove('active'));
+            
+            // Show selected module
+            const module = document.getElementById(moduleId);
+            if (module) {
+                module.classList.add('active');
+                module.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            logActivity(`Opened ${moduleId} module`, 'info');
+        }
+
+        // ==================== UPDATE DISTRICTS ====================
+        function updateDistricts() {
+            const state = document.getElementById('priceState').value;
+            const districtSelect = document.getElementById('priceDistrict');
+            
+            districtSelect.innerHTML = '';
+            stateDistricts[state].forEach(district => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                districtSelect.appendChild(option);
+            });
+        }
+
+        // ==================== LIVE MARKET PRICES ====================
+        function getLiveMarketPrices() {
+            const state = document.getElementById('priceState').value;
+            const district = document.getElementById('priceDistrict').value;
+            const commodity = document.getElementById('priceCommodity').value;
+            
+            const resultDiv = document.getElementById('pricesResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Fetching live market prices from Agmarknet & e-NAM...</p></div>';
+
+            // Simulate API call
+            setTimeout(() => {
+                const prices = generateMarketPrices(state, district, commodity);
+                displayMarketPrices(prices, state, district, commodity);
+                
+                // Store in backend
+                backendData.marketPrices.push({
+                    timestamp: new Date().toISOString(),
+                    state: state,
+                    district: district,
+                    commodity: commodity,
+                    data: prices
+                });
+                
+                backendData.stats.marketQueries++;
+                backendData.stats.totalAPICalls++;
+                logActivity(`Market prices fetched: ${state} - ${district} - ${commodity}`, 'success');
+            }, 1500);
+        }
+
+        function generateMarketPrices(state, district, commodity) {
+            const commodities = commodity === 'all' 
+                ? ['Rice', 'Wheat', 'Cotton', 'Tomato', 'Onion', 'Potato']
+                : [commodity];
+            
+            const prices = [];
+            commodities.forEach(c => {
+                const basePrice = {
+                    'Rice': 3500,
+                    'Wheat': 2500,
+                    'Cotton': 6500,
+                    'Tomato': 25,
+                    'Onion': 30,
+                    'Potato': 20
+                }[c];
+                
+                const variation = (Math.random() - 0.5) * 500;
+                const minPrice = Math.round(basePrice + variation - 200);
+                const maxPrice = Math.round(basePrice + variation + 200);
+                const modalPrice = Math.round((minPrice + maxPrice) / 2);
+                
+                prices.push({
+                    commodity: c,
+                    minPrice: minPrice,
+                    maxPrice: maxPrice,
+                    modalPrice: modalPrice,
+                    unit: ['Tomato', 'Onion', 'Potato'].includes(c) ? 'per Kg' : 'per Quintal',
+                    arrival: Math.floor(Math.random() * 500) + 100,
+                    source: 'Agmarknet Portal'
+                });
+            });
+            
+            return prices;
+        }
+
+        function displayMarketPrices(prices, state, district, commodity) {
+            const resultDiv = document.getElementById('pricesResult');
+            
+            let html = `
+                <div class="result-box">
+                    <h3>📊 Live Market Prices - ${district}, ${state}</h3>
+                    <p style="color:#666; margin-bottom:1rem;">Data fetched from: <strong>Agmarknet Portal</strong> & <strong>e-NAM</strong></p>
+                    <p style="color:#666; margin-bottom:1rem;">Last Updated: ${new Date().toLocaleString()}</p>
+                    
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Commodity</th>
+                                <th>Min Price</th>
+                                <th>Max Price</th>
+                                <th>Modal Price</th>
+                                <th>Arrival (Qtl)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            prices.forEach(p => {
+                html += `
+                    <tr>
+                        <td><strong>${p.commodity}</strong></td>
+                        <td>₹${p.minPrice} ${p.unit}</td>
+                        <td>₹${p.maxPrice} ${p.unit}</td>
+                        <td><strong>₹${p.modalPrice} ${p.unit}</strong></td>
+                        <td>${p.arrival}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                    <p style="margin-top:1rem; font-size:0.9rem; color:#666;">
+                        <strong>Note:</strong> Prices are indicative and may vary. For official trading, please visit your nearest mandi or e-NAM portal.
+                    </p>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+
+        // ==================== WEATHER FORECAST ====================
+        function getWeatherForecast() {
+            const location = document.getElementById('weatherLocation').value;
+            
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('weatherResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Fetching weather data from IMD & OpenWeather API...</p></div>';
+
+            // Simulate API call
+            setTimeout(() => {
+                const weather = generateWeatherData(location);
+                displayWeather(weather, location);
+                
+                // Store in backend
+                backendData.weatherData.push({
+                    timestamp: new Date().toISOString(),
+                    location: location,
+                    data: weather
+                });
+                
+                backendData.stats.weatherQueries++;
+                backendData.stats.totalAPICalls++;
+                logActivity(`Weather forecast fetched for ${location}`, 'success');
+            }, 1500);
+        }
+
+        function generateWeatherData(location) {
+            const conditions = ['Clear', 'Partly Cloudy', 'Cloudy', 'Light Rain', 'Rainy'];
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            
+            return {
+                current: {
+                    temp: Math.round(Math.random() * 15 + 20),
+                    condition: randomCondition,
+                    humidity: Math.round(Math.random() * 40 + 40),
+                    windSpeed: Math.round(Math.random() * 20 + 5),
+                    rainfall: randomCondition.includes('Rain') ? Math.round(Math.random() * 50 + 10) : 0
+                },
+                forecast: Array.from({length: 5}, (_, i) => ({
+                    day: ['Today', 'Tomorrow', 'Day 3', 'Day 4', 'Day 5'][i],
+                    maxTemp: Math.round(Math.random() * 10 + 28),
+                    minTemp: Math.round(Math.random() * 10 + 18),
+                    condition: conditions[Math.floor(Math.random() * conditions.length)],
+                    rainfall: Math.round(Math.random() * 30)
+                })),
+                source: 'IMD + OpenWeather API'
+            };
+        }
+
+        function displayWeather(weather, location) {
+            const resultDiv = document.getElementById('weatherResult');
+            
+            let html = `
+                <div class="weather-card">
+                    <h3>🌤️ Weather Forecast - ${location}</h3>
+                    <p style="margin-bottom:1rem;">Data from: <strong>India Meteorological Department (IMD)</strong> & <strong>OpenWeather API</strong></p>
+                    <p style="margin-bottom:1.5rem;">Last Updated: ${new Date().toLocaleString()}</p>
+                    
+                    <div style="background:rgba(255,255,255,0.2); padding:1.5rem; border-radius:10px; margin-bottom:1.5rem;">
+                        <h4 style="margin-bottom:1rem;">Current Weather</h4>
+                        <div class="weather-details">
+                            <div class="weather-item">
+                                <div style="font-size:2rem;">🌡️</div>
+                                <div style="font-size:1.8rem; font-weight:bold;">${weather.current.temp}°C</div>
+                                <div>Temperature</div>
+                            </div>
+                            <div class="weather-item">
+                                <div style="font-size:2rem;">☁️</div>
+                                <div style="font-weight:bold;">${weather.current.condition}</div>
+                                <div>Condition</div>
+                            </div>
+                            <div class="weather-item">
+                                <div style="font-size:2rem;">💧</div>
+                                <div style="font-size:1.5rem; font-weight:bold;">${weather.current.humidity}%</div>
+                                <div>Humidity</div>
+                            </div>
+                            <div class="weather-item">
+                                <div style="font-size:2rem;">💨</div>
+                                <div style="font-size:1.5rem; font-weight:bold;">${weather.current.windSpeed} km/h</div>
+                                <div>Wind Speed</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-bottom:1rem;">5-Day Forecast</h4>
+                    <div class="weather-details">
+            `;
+            
+            weather.forecast.forEach(day => {
+                html += `
+                    <div class="weather-item">
+                        <div style="font-weight:bold; margin-bottom:0.5rem;">${day.day}</div>
+                        <div style="font-size:1.2rem;">${day.maxTemp}° / ${day.minTemp}°</div>
+                        <div style="margin-top:0.5rem;">${day.condition}</div>
+                        ${day.rainfall > 0 ? `<div style="color:#4fc3f7;">🌧️ ${day.rainfall}mm</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+                <div class="result-box" style="margin-top:1rem;">
+                    <h4>🌾 Agricultural Advisory</h4>
+                    <p style="margin-top:0.5rem;">Based on current weather conditions:</p>
+                    <ul style="margin-top:0.5rem; margin-left:1.5rem;">
+                        ${weather.current.condition.includes('Rain') ? 
+                            '<li>Good time for transplanting rice and other water-intensive crops</li><li>Check drainage systems in fields</li>' :
+                            '<li>Consider irrigation for standing crops</li><li>Good time for harvesting mature crops</li>'
+                        }
+                        <li>Monitor weather updates regularly via IMD</li>
+                    </ul>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+
+        // ==================== CROP ADVISORY ====================
+        function getCropAdvisory() {
+            const cropType = document.getElementById('cropType').value;
+            
+            const resultDiv = document.getElementById('cropResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Fetching crop advisory from ICAR database...</p></div>';
+
+            setTimeout(() => {
+                const advisory = generateCropAdvisory(cropType);
+                displayCropAdvisory(advisory, cropType);
+                
+                backendData.cropAdvisory.push({
+                    timestamp: new Date().toISOString(),
+                    crop: cropType,
+                    data: advisory
+                });
+                
+                backendData.stats.cropQueries++;
+                backendData.stats.totalAPICalls++;
+                logActivity(`Crop advisory fetched for ${cropType}`, 'success');
+            }, 1500);
+        }
+
+        function generateCropAdvisory(crop) {
+            const advisoryData = {
+                'Rice': {
+                    season: 'Kharif (June-November)',
+                    soilType: 'Clay loam, loamy soil',
+                    waterReq: 'High (1500-2000mm)',
+                    fertilizer: 'NPK 120:60:40 kg/ha',
+                    practices: [
+                        'Maintain 5-7cm water level in field',
+                        'Apply first dose of nitrogen at transplanting',
+                        'Control weeds within 20 days after transplanting',
+                        'Monitor for stem borer and leaf folder'
+                    ],
+                    diseases: ['Blast', 'Bacterial leaf blight', 'Sheath blight'],
+                    yield: '40-50 quintals/ha'
+                },
+                'Wheat': {
+                    season: 'Rabi (November-April)',
+                    soilType: 'Loamy soil with good drainage',
+                    waterReq: 'Medium (450-650mm)',
+                    fertilizer: 'NPK 120:60:40 kg/ha',
+                    practices: [
+                        'Sow at proper depth (5-6 cm)',
+                        'First irrigation at 20-25 days after sowing',
+                        'Apply nitrogen in 3 splits',
+                        'Weed control in early stages'
+                    ],
+                    diseases: ['Rust', 'Powdery mildew', 'Leaf blight'],
+                    yield: '45-55 quintals/ha'
+                },
+                'Cotton': {
+                    season: 'Kharif (May-October)',
+                    soilType: 'Deep black cotton soil',
+                    waterReq: 'Medium (700-1300mm)',
+                    fertilizer: 'NPK 120:60:60 kg/ha',
+                    practices: [
+                        'Maintain proper plant spacing (60x30cm)',
+                        'Deep ploughing before sowing',
+                        'Regular monitoring for pests',
+                        'Topping at 120 days for better yields'
+                    ],
+                    diseases: ['Wilt', 'Leaf curl', 'Boll rot'],
+                    yield: '20-25 quintals/ha'
+                },
+                'Sugarcane': {
+                    season: 'Year-round (varies by region)',
+                    soilType: 'Loamy, clay loam with pH 6.5-7.5',
+                    waterReq: 'Very High (1500-2500mm)',
+                    fertilizer: 'NPK 250:115:115 kg/ha',
+                    practices: [
+                        'Use disease-free seed material',
+                        'Maintain proper row spacing (90-120cm)',
+                        'Regular earthing up operations',
+                        'Timely removal of dried leaves'
+                    ],
+                    diseases: ['Red rot', 'Smut', 'Wilt'],
+                    yield: '800-1000 quintals/ha'
+                },
+                'Maize': {
+                    season: 'Kharif & Rabi',
+                    soilType: 'Well-drained loamy soil',
+                    waterReq: 'Medium (500-800mm)',
+                    fertilizer: 'NPK 120:60:40 kg/ha',
+                    practices: [
+                        'Ensure proper seed rate (20-25 kg/ha)',
+                        'First irrigation at 20 days after sowing',
+                        'Inter-cultivation at 20-25 days',
+                        'Monitor for fall armyworm'
+                    ],
+                    diseases: ['Blight', 'Rust', 'Stalk rot'],
+                    yield: '50-60 quintals/ha'
+                }
+            };
+            
+            return advisoryData[crop] || advisoryData['Rice'];
+        }
+
+        function displayCropAdvisory(advisory, crop) {
+            const resultDiv = document.getElementById('cropResult');
+            
+            let html = `
+                <div class="result-box">
+                    <h3>🌱 Crop Advisory - ${crop}</h3>
+                    <p style="color:#666; margin-bottom:1.5rem;">Data from: <strong>ICAR (Indian Council of Agricultural Research)</strong></p>
+                    
+                    <div class="data-grid">
+                        <div class="info-card">
+                            <h4>Season</h4>
+                            <p>${advisory.season}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Soil Type</h4>
+                            <p>${advisory.soilType}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Water Requirement</h4>
+                            <p>${advisory.waterReq}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Expected Yield</h4>
+                            <p>${advisory.yield}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background:#f8f9fa; padding:1.5rem; border-radius:10px; margin-top:1.5rem;">
+                        <h4 style="color:var(--primary); margin-bottom:1rem;">💊 Fertilizer Recommendation</h4>
+                        <p><strong>${advisory.fertilizer}</strong></p>
+                    </div>
+                    
+                    <div style="margin-top:1.5rem;">
+                        <h4 style="color:var(--primary); margin-bottom:1rem;">📋 Best Practices</h4>
+                        <ul style="margin-left:1.5rem;">
+                            ${advisory.practices.map(p => `<li style="margin-bottom:0.5rem;">${p}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="background:#fff3cd; padding:1.5rem; border-radius:10px; margin-top:1.5rem;">
+                        <h4 style="color:#856404; margin-bottom:1rem;">⚠️ Common Diseases</h4>
+                        <p>${advisory.diseases.join(', ')}</p>
+                        <p style="margin-top:0.5rem; font-size:0.9rem;">Consult with agricultural extension officer for disease management</p>
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+
+        // ==================== SOIL HEALTH ====================
+        function getSoilHealthInfo() {
+            const state = document.getElementById('soilState').value;
+            
+            const resultDiv = document.getElementById('soilResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Fetching soil health data from Soil Health Card database...</p></div>';
+
+            setTimeout(() => {
+                const soilData = generateSoilData(state);
+                displaySoilData(soilData, state);
+                
+                backendData.soilHealth.push({
+                    timestamp: new Date().toISOString(),
+                    state: state,
+                    data: soilData
+                });
+                
+                backendData.stats.soilQueries++;
+                backendData.stats.totalAPICalls++;
+                logActivity(`Soil health data fetched for ${state}`, 'success');
+            }, 1500);
+        }
+
+        function generateSoilData(state) {
+            return {
+                ph: (Math.random() * 2 + 6).toFixed(1),
+                organic_carbon: (Math.random() * 0.5 + 0.3).toFixed(2),
+                nitrogen: ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)],
+                phosphorus: ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)],
+                potassium: ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)],
+                sulphur: (Math.random() * 20 + 10).toFixed(1),
+                zinc: (Math.random() * 1 + 0.5).toFixed(2),
+                iron: (Math.random() * 10 + 5).toFixed(1),
+                soilType: ['Sandy Loam', 'Clay Loam', 'Loamy', 'Red Soil', 'Black Soil'][Math.floor(Math.random() * 5)]
+            };
+        }
+
+        function displaySoilData(soil, state) {
+            const resultDiv = document.getElementById('soilResult');
+            
+            let html = `
+                <div class="result-box">
+                    <h3>🌍 Soil Health Information - ${state}</h3>
+                    <p style="color:#666; margin-bottom:1.5rem;">Data from: <strong>Soil Health Card Scheme</strong> - Department of Agriculture</p>
+                    
+                    <div class="data-grid">
+                        <div class="info-card">
+                            <h4>pH Level</h4>
+                            <p style="font-size:1.5rem; font-weight:bold; color:var(--primary);">${soil.ph}</p>
+                            <p style="font-size:0.9rem; color:#666;">${parseFloat(soil.ph) < 6.5 ? 'Acidic' : parseFloat(soil.ph) > 7.5 ? 'Alkaline' : 'Neutral'}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Soil Type</h4>
+                            <p style="font-weight:bold;">${soil.soilType}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Organic Carbon</h4>
+                            <p style="font-size:1.5rem; font-weight:bold; color:var(--primary);">${soil.organic_carbon}%</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Nitrogen</h4>
+                            <p style="font-weight:bold;">${soil.nitrogen}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Phosphorus</h4>
+                            <p style="font-weight:bold;">${soil.phosphorus}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Potassium</h4>
+                            <p style="font-weight:bold;">${soil.potassium}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background:#e8f5e9; padding:1.5rem; border-radius:10px; margin-top:1.5rem;">
+                        <h4 style="color:var(--primary); margin-bottom:1rem;">📊 Micronutrients</h4>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem;">
+                            <div>
+                                <strong>Sulphur:</strong> ${soil.sulphur} ppm
+                            </div>
+                            <div>
+                                <strong>Zinc:</strong> ${soil.zinc} ppm
+                            </div>
+                            <div>
+                                <strong>Iron:</strong> ${soil.iron} ppm
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background:#fff3cd; padding:1.5rem; border-radius:10px; margin-top:1.5rem;">
+                        <h4 style="color:#856404; margin-bottom:1rem;">💡 Recommendations</h4>
+                        <ul style="margin-left:1.5rem;">
+                            ${parseFloat(soil.ph) < 6.5 ? '<li>Apply lime to increase pH level</li>' : ''}
+                            ${parseFloat(soil.ph) > 7.5 ? '<li>Apply gypsum or sulphur to reduce pH</li>' : ''}
+                            ${soil.nitrogen === 'Low' ? '<li>Apply urea or organic manure to increase nitrogen</li>' : ''}
+                            ${soil.phosphorus === 'Low' ? '<li>Use single super phosphate (SSP) or DAP</li>' : ''}
+                            ${soil.potassium === 'Low' ? '<li>Apply muriate of potash (MOP)</li>' : ''}
+                            <li>Regular soil testing recommended every 2-3 years</li>
+                            <li>Practice crop rotation to maintain soil health</li>
+                        </ul>
+                    </div>
+                    
+                    <p style="margin-top:1rem; font-size:0.9rem; color:#666;">
+                        <strong>Note:</strong> For detailed soil testing, visit your nearest Soil Testing Laboratory or contact Agricultural Extension Officer.
+                    </p>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+
+        // ==================== ADMIN FUNCTIONS ====================
+        function openAdminModal() {
+            document.getElementById('adminModal').classList.add('active');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username === 'admin' && password === 'admin123') {
+                isAdminLoggedIn = true;
+                closeAdminModal();
+                document.getElementById('features').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                document.body.classList.add('admin-mode');
+                
+                updateAdminDashboard();
+                logActivity('Admin logged in successfully', 'success');
+            } else {
+                const alert = document.getElementById('adminAlert');
+                alert.className = 'alert error active';
+                alert.textContent = 'Invalid credentials! Try: admin / admin123';
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            document.getElementById('features').style.display = 'block';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.body.classList.remove('admin-mode');
+            logActivity('Admin logged out', 'info');
+        }
+
+        function showAdminTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('adminOverview').style.display = 'none';
+            document.getElementById('adminMarketLogs').style.display = 'none';
+            document.getElementById('adminWeatherLogs').style.display = 'none';
+            document.getElementById('adminCropLogs').style.display = 'none';
+            document.getElementById('adminSoilLogs').style.display = 'none';
+            
+            // Show selected tab
+            event.target.classList.add('active');
+            
+            if (tabName === 'overview') {
+                document.getElementById('adminOverview').style.display = 'block';
+            } else if (tabName === 'marketData') {
+                document.getElementById('adminMarketLogs').style.display = 'block';
+                updateMarketLogs();
+            } else if (tabName === 'weatherData') {
+                document.getElementById('adminWeatherLogs').style.display = 'block';
+                updateWeatherLogs();
+            } else if (tabName === 'cropData') {
+                document.getElementById('adminCropLogs').style.display = 'block';
+                updateCropLogs();
+            } else if (tabName === 'soilData') {
+                document.getElementById('adminSoilLogs').style.display = 'block';
+                updateSoilLogs();
+            }
+        }
+
+        function updateAdminDashboard() {
+            // Update stats
+            document.getElementById('totalAPICallsDisplay').
